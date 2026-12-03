@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>StudyChill</title>
+    <link rel="stylesheet" href="popup.css">
+    <script type="module" src="popup.js"></script>
+</head>
+<body>
+    <main id="download-setup" class="pane setup" aria-labelledby="setup-heading" hidden>
+        <form class="card">
+            <header class="setup-header">
+                <span class="setup-icon" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3v11m-4.5-4.5 4.5 4.5 4.5-4.5M4 17v1.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V17"/>
+                    </svg>
+                </span>
+                <div>
+                    <h1 id="setup-heading">Thiết lập lưu tự động</h1>
+                    <p>Làm 2 bước để tệp tải về không bị hỏi nơi lưu.</p>
+                </div>
+            </header>
+            <ol class="setup-steps">
+                <li>
+                    <span class="setup-number" aria-hidden="true">1</span>
+                    <div>
+                        <p>Mở trang cài đặt tải xuống của trình duyệt.</p>
+                        <button id="open-download-settings" class="btn ghost" type="button">Mở cài đặt tải xuống</button>
+                    </div>
+                </li>
+                <li>
+                    <span class="setup-number" aria-hidden="true">2</span>
+                    <div>
+                        <p>Tắt tùy chọn bên dưới, rồi mở lại tiện ích này.</p>
+                        <div class="setup-setting">
+                            <span>Hỏi vị trí lưu từng tệp trước khi tải xuống</span>
+                            <span class="setup-switch" aria-hidden="true"></span>
+                        </div>
+                    </div>
+                </li>
+            </ol>
+            <div id="download-confirmation">
+                <label class="setup-confirm">
+                    <input id="confirm-download-settings" type="checkbox" required>
+                    <span class="tick" aria-hidden="true"></span>
+                    Tôi đã tắt xong tùy chọn này
+                </label>
+                <button id="finish-download-setup" class="btn primary" type="submit" disabled>Vào StudyChill</button>
+            </div>
+            <button id="back-from-download-setup" class="btn primary" type="button" hidden>Quay lại StudyChill</button>
+            <p id="setup-status" class="issue" role="status"></p>
+        </form>
+    </main>
+<div id="app" hidden>
+    <header class="hero">
+        <div class="who">
+            <h1 id="app-title" tabindex="-1">StudyChill</h1>
+            <p id="session">Đang kiểm tra phiên UIT…</p>
+        </div>
+        <div class="header-actions">
+            <button id="review-download-setup" class="icon-button warning" type="button" aria-controls="download-setup" aria-label="Thiết lập tải nhiều tệp" title="Thiết lập tải nhiều tệp">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3.5 22 20H2L12 3.5Z"/>
+                    <path d="M12 9v4.5m0 3h.01"/>
+                </svg>
+            </button>
+            <button id="refresh" class="icon-button" type="button" aria-label="Kiểm tra phiên UIT" title="Kiểm tra phiên UIT" disabled>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="10.5" cy="10.5" r="5.5"/>
+                    <path d="m15 15 4.5 4.5"/>
+                </svg>
+            </button>
+            <button id="history-toggle" class="icon-button" type="button" aria-controls="history" aria-pressed="false" aria-label="Nhật ký và lịch sử tải" title="Nhật ký và lịch sử tải">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="8.5"/>
+                    <path d="M12 7.5V12l3 2"/>
+                </svg>
+                <span id="badge" class="badge" aria-hidden="true" hidden></span>
+            </button>
+        </div>
+    </header>
+    <p id="notice" role="status" hidden></p>
+    <main>
+        <section id="library" class="pane" aria-label="Tài liệu">
+            <section class="card" aria-labelledby="course-heading">
+                <div class="card-head">
+                    <h2 id="course-heading">Môn học</h2>
+                    <button id="list" class="btn ghost" type="button" disabled>Quét danh sách môn</button>
+                </div>
+                <p id="list-note" class="empty" hidden></p>
+                <ul id="courses" class="courses"></ul>
+                <button id="scan" class="btn primary" type="button" disabled>Quét môn đã chọn</button>
+            </section>
+            <section id="activity" class="card" aria-label="Tiến trình xử lý" hidden>
+                <div class="big-row">
+                    <div class="ring"><b id="percent">0%</b></div>
+                    <div class="big-info">
+                        <h2 id="counter">0/0 tệp</h2>
+                        <p id="current"></p>
+                        <p id="eta" class="mut"></p>
+                    </div>
+                </div>
+                <div id="activity-bar" class="bar" aria-hidden="true"><i></i></div>
+                <button id="resume" class="btn ghost" type="button" hidden>Tiếp tục</button>
+            </section>
+            <section id="preview" class="card" aria-labelledby="preview-heading">
+                <div class="card-head">
+                    <h2 id="preview-heading">Xem trước <span id="count" class="count">0</span></h2>
+                    <select id="format" aria-label="Định dạng"></select>
+                </div>
+                <div id="results"><p class="empty">Quét môn để xem trước tài liệu.</p></div>
+                <button id="download" class="btn primary" type="button" hidden disabled>Tải mục đã chọn (0)</button>
+                <button id="download-force" class="btn ghost secondary-download" type="button" hidden disabled>Tải mục đã chọn, bỏ qua lịch sử</button>
+            </section>
+        </section>
+        <section id="history" class="pane" aria-label="Nhật ký và lịch sử tải" hidden>
+            <section id="skipped-files" class="card" aria-labelledby="skipped-heading" hidden>
+                <div class="card-head"><h2 id="skipped-heading">Đã bỏ qua vì trùng tên <span id="skipped-count" class="count"></span></h2></div>
+                <div id="skipped-list"></div>
+            </section>
+            <section class="card" aria-labelledby="log-heading">
+                <div class="card-head">
+                    <h2 id="log-heading">Nhật ký xử lý</h2>
+                    <button id="clear-log" class="btn ghost" type="button" disabled>Xoá</button>
+                </div>
+                <ul id="log" class="log"><li class="empty">Nhật ký sẽ hiện ở đây khi bắt đầu quét.</li></ul>
+            </section>
+        </section>
+    </main>
+    <div id="toasts" aria-live="polite"></div>
+</div>
+</body>
+</html>
